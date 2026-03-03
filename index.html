@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Deliciae">
+<meta name="theme-color" content="#080809">
+<title>Deliciae Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #080809;
+  --s1: #111113;
+  --s2: #18181c;
+  --s3: #202026;
+  --border: rgba(255,255,255,0.06);
+  --border2: rgba(255,255,255,0.11);
+  --white: #f2f0eb;
+  --muted: rgba(242,240,235,0.4);
+  --muted2: rgba(242,240,235,0.2);
+  --lime: #d4f53c;
+  --lime-d: rgba(212,245,60,0.1);
+  --lime-b: rgba(212,245,60,0.22);
+  --red: #ff4f4f;
+  --amber: #ffb020;
+  --green: #3ddc84;
+  --blue: #5b9cf6;
+  --purple: #a78bfa;
+  --font: 'Outfit', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+  --safe-t: env(safe-area-inset-top, 44px);
+  --safe-b: env(safe-area-inset-bottom, 34px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--white);font-family:var(--font);height:100%;overflow:hidden;-webkit-font-smoothing:antialiased}
+.app{display:flex;flex-direction:column;height:100dvh;height:-webkit-fill-available}
+.screens{flex:1;overflow:hidden;position:relative}
+.screen{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding-bottom:calc(76px + var(--safe-b));padding-top:var(--safe-t);display:none;-webkit-overflow-scrolling:touch;scroll-behavior:smooth}
+.screen.active{display:block}
+::-webkit-scrollbar{display:none}
+
+/* NAV */
+.nav{position:fixed;bottom:0;left:0;right:0;background:rgba(8,8,9,0.94);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-top:1px solid var(--border);padding:10px 4px calc(10px + var(--safe-b));display:flex;justify-content:space-around;z-index:100}
+.nb{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;cursor:pointer;padding:5px 8px;border-radius:10px;min-width:44px;transition:all .2s}
+.nb .ni{font-size:20px;opacity:.35;transition:all .2s;line-height:1}
+.nb .nl{font-family:var(--font);font-size:9px;font-weight:700;letter-spacing:.04em;color:var(--muted);transition:all .2s;text-transform:uppercase}
+.nb.active .ni{opacity:1}
+.nb.active .nl{color:var(--lime)}
+
+/* PAGE */
+.page{padding:18px 14px 0}
+.ph{margin-bottom:20px}
+.pe{font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--lime);margin-bottom:5px}
+.pt{font-family:var(--font);font-size:26px;font-weight:800;line-height:1.1;color:var(--white)}
+.ps{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.5}
+
+/* CARDS */
+.card{background:var(--s1);border:1px solid var(--border);border-radius:16px;padding:18px;margin-bottom:10px}
+.card-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:12px;font-family:var(--mono)}
+
+/* STAT GRID */
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:10px}
+.sc{background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:14px 14px 12px}
+.sl{font-size:11px;color:var(--muted);margin-bottom:5px;font-weight:500}
+.sv{font-family:var(--font);font-size:24px;font-weight:800;color:var(--white);line-height:1}
+.sd{font-size:11px;margin-top:3px;font-weight:600}
+.sup{color:var(--green)}.sdn{color:var(--red)}.sneu{color:var(--muted)}
+
+/* SECTION LABEL */
+.sl2{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;margin-top:20px;padding:0 2px}
+
+/* TABS */
+.tabs{display:flex;gap:7px;margin-bottom:14px;overflow-x:auto;padding-bottom:2px;-ms-overflow-style:none;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex-shrink:0;padding:7px 14px;border-radius:100px;background:var(--s1);border:1px solid var(--border);font-family:var(--font);font-size:11px;font-weight:700;color:var(--muted);cursor:pointer;transition:all .2s;letter-spacing:.03em;text-transform:uppercase}
+.tab.active{background:var(--lime);border-color:var(--lime);color:#000}
+
+/* FORM */
+.fg{margin-bottom:12px}
+.fl{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;display:block}
+.fi{width:100%;background:var(--s2);border:1px solid var(--border2);border-radius:10px;padding:11px 13px;color:var(--white);font-family:var(--font);font-size:15px;font-weight:500;outline:none;-webkit-appearance:none;appearance:none;transition:border-color .2s}
+.fi:focus{border-color:var(--lime-b)}
+.fi::placeholder{color:var(--muted2)}
+select.fi{cursor:pointer}
+textarea.fi{resize:none;min-height:72px;line-height:1.5}
+
+/* BUTTONS */
+.btn{width:100%;background:var(--lime);border:none;border-radius:12px;padding:14px;font-family:var(--font);font-size:14px;font-weight:800;letter-spacing:.03em;color:#000;cursor:pointer;margin-top:4px;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn:active{transform:scale(.97);opacity:.85}
+.btn-ghost{width:100%;background:transparent;border:1px solid var(--border2);border-radius:12px;padding:12px;font-family:var(--font);font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;margin-top:7px}
+.btn-sm{padding:9px 16px;font-size:12px;font-weight:700;border-radius:9px;border:none;cursor:pointer;font-family:var(--font);transition:all .2s}
+.btn-sm:active{transform:scale(.96)}
+.btn-lime{background:var(--lime);color:#000}
+.btn-red{background:rgba(255,79,79,.12);color:var(--red);border:1px solid rgba(255,79,79,.2)}
+
+/* MODAL */
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:200;display:none;align-items:flex-end;justify-content:center}
+.mo.open{display:flex}
+.md{background:var(--s1);border:1px solid var(--border2);border-radius:22px 22px 0 0;padding:20px 18px calc(22px + var(--safe-b));width:100%;max-width:520px;max-height:90dvh;overflow-y:auto;animation:slideUp .28s ease}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.mh{width:34px;height:4px;background:var(--border2);border-radius:2px;margin:0 auto 18px}
+.mt{font-family:var(--font);font-size:20px;font-weight:800;margin-bottom:18px}
+
+/* TOAST */
+.toast{position:fixed;top:calc(var(--safe-t) + 8px);left:50%;transform:translateX(-50%) translateY(-70px);background:var(--s2);border:1px solid var(--border2);border-radius:100px;padding:9px 18px;font-family:var(--font);font-size:12px;font-weight:700;color:var(--white);z-index:999;transition:transform .3s ease;white-space:nowrap;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* FAB */
+.fab{position:fixed;bottom:calc(86px + var(--safe-b));right:16px;width:50px;height:50px;background:var(--lime);border-radius:50%;border:none;cursor:pointer;display:none;align-items:center;justify-content:center;font-size:22px;color:#000;font-weight:800;box-shadow:0 4px 20px rgba(212,245,60,.3);z-index:99;transition:all .2s}
+.fab:active{transform:scale(.91)}
+.fab.show{display:flex}
+
+/* BOOKING CARD */
+.booking-card{background:var(--s1);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:9px;display:flex;gap:14px;cursor:pointer;transition:border-color .2s}
+.booking-card:active{border-color:var(--border2)}
+.booking-thumb{width:64px;height:64px;border-radius:10px;background:var(--s2);flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:24px}
+.booking-thumb img{width:100%;height:100%;object-fit:cover}
+.booking-info{flex:1;min-width:0}
+.booking-name{font-size:15px;font-weight:700;color:var(--white);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.booking-detail{font-size:12px;color:var(--muted);margin-bottom:5px}
+.booking-tags{display:flex;gap:5px;flex-wrap:wrap}
+.tag{display:inline-flex;align-items:center;padding:3px 8px;border-radius:100px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.tag-detail{background:rgba(91,156,246,.1);color:var(--blue);border:1px solid rgba(91,156,246,.2)}
+.tag-coating{background:rgba(212,245,60,.1);color:var(--lime);border:1px solid rgba(212,245,60,.2)}
+.tag-correction{background:rgba(167,139,250,.1);color:var(--purple);border:1px solid rgba(167,139,250,.2)}
+.booking-price{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--white);flex-shrink:0;align-self:flex-start}
+
+/* CALENDAR */
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:14px}
+.cal-day-label{text-align:center;font-size:10px;font-weight:700;color:var(--muted);padding:4px 0;text-transform:uppercase;letter-spacing:.06em}
+.cal-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;position:relative;transition:all .2s;color:var(--muted)}
+.cal-day:active{transform:scale(.92)}
+.cal-day.has-booking::after{content:'';position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(--lime)}
+.cal-day.today{background:var(--lime-d);border:1px solid var(--lime-b);color:var(--lime)}
+.cal-day.selected{background:var(--lime);color:#000;font-weight:800}
+.cal-day.other-month{opacity:.25}
+
+/* FINANCE */
+.fin-row{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--border)}
+.fin-row:last-child{border-bottom:none}
+.fin-label{font-size:13px;color:var(--muted);font-weight:500}
+.fin-label span{display:block;font-size:11px;color:var(--muted2);margin-top:2px}
+.fin-amount{font-family:var(--mono);font-size:16px;font-weight:700}
+.fin-income{color:var(--green)}
+.fin-expense{color:var(--red)}
+.fin-profit{color:var(--lime)}
+
+/* PROFIT BANNER */
+.profit-banner{background:linear-gradient(135deg,rgba(212,245,60,.08),rgba(212,245,60,.04));border:1px solid var(--lime-b);border-radius:16px;padding:20px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.pb-label{font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.08em}
+.pb-value{font-family:var(--font);font-size:36px;font-weight:900;color:var(--lime);line-height:1}
+.pb-sub{font-size:11px;color:var(--muted);margin-top:3px}
+
+/* FORECAST */
+.forecast-input-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.chart-wrap{background:var(--s1);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:10px}
+.chart-title{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:12px;text-transform:uppercase;letter-spacing:.08em;font-family:var(--mono)}
+.chart-wrap canvas{max-height:200px}
+
+/* SOCIAL */
+.social-result{background:var(--s1);border:1px solid var(--border);border-radius:16px;padding:18px;margin-bottom:10px}
+.social-header{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.social-avatar{width:52px;height:52px;border-radius:50%;background:var(--s2);display:flex;align-items:center;justify-content:center;font-size:22px;border:2px solid var(--border2);flex-shrink:0}
+.social-name{font-size:17px;font-weight:800;color:var(--white)}
+.social-handle{font-size:12px;color:var(--muted)}
+.social-stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.social-stat{text-align:center;background:var(--s2);border-radius:10px;padding:10px 6px}
+.social-stat-val{font-family:var(--font);font-size:18px;font-weight:800;color:var(--white)}
+.social-stat-key{font-size:10px;color:var(--muted);margin-top:2px;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+
+/* TASK */
+.task-item{display:flex;align-items:flex-start;gap:12px;padding:13px 15px;background:var(--s1);border:1px solid var(--border);border-radius:14px;margin-bottom:8px;transition:all .2s}
+.task-item.done{opacity:.4}
+.task-check{width:22px;height:22px;border-radius:50%;border:2px solid var(--border2);flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;margin-top:1px}
+.task-check.checked{background:var(--lime);border-color:var(--lime)}
+.task-check.checked::after{content:'✓';font-size:11px;color:#000;font-weight:900}
+.task-body{flex:1}
+.task-title{font-size:14px;font-weight:600;color:var(--white);line-height:1.4}
+.task-item.done .task-title{text-decoration:line-through}
+.task-note{font-size:11px;color:var(--muted);margin-top:3px}
+.pdot{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:8px}
+.ph-{background:var(--red)}.pm-{background:var(--amber)}.pl-{background:var(--green)}
+.del-btn{background:none;border:none;color:var(--muted2);font-size:20px;cursor:pointer;padding:2px 4px;line-height:1;flex-shrink:0}
+
+/* REMINDER */
+.rem-item{display:flex;align-items:center;gap:12px;padding:13px 15px;background:var(--s1);border:1px solid var(--border);border-radius:14px;margin-bottom:8px}
+.rem-time-block{background:var(--lime-d);border:1px solid var(--lime-b);border-radius:10px;padding:8px 10px;text-align:center;flex-shrink:0;min-width:52px}
+.rem-time{font-family:var(--font);font-size:14px;font-weight:800;color:var(--lime);line-height:1}
+.rem-date{font-size:9px;color:var(--muted);margin-top:2px;font-weight:600}
+.rem-body{flex:1}
+.rem-title{font-size:14px;font-weight:600;color:var(--white)}
+.rem-sub{font-size:11px;color:var(--muted);margin-top:2px}
+
+/* PHOTO GRID */
+.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:10px}
+.photo-thumb{aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--s2);position:relative;cursor:pointer}
+.photo-thumb img{width:100%;height:100%;object-fit:cover}
+.photo-tag{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,.75));padding:12px 6px 5px;font-size:9px;color:rgba(255,255,255,.85);font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.photo-add{aspect-ratio:1;border-radius:10px;background:var(--s1);border:2px dashed var(--border2);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;gap:3px;transition:all .2s}
+.photo-add:active{background:var(--s2)}
+.photo-add .pai{font-size:22px}
+.photo-add .pal{font-size:9px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+
+/* LIGHTBOX */
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.96);z-index:300;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px}
+.lb.open{display:flex}
+.lb img{max-width:100%;max-height:65vh;border-radius:12px;object-fit:contain}
+.lb-close{position:absolute;top:calc(var(--safe-t)+10px);right:18px;background:var(--s2);border:1px solid var(--border2);color:var(--white);font-size:16px;width:36px;height:36px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;border:none}
+.lb-cap{font-size:13px;color:var(--muted);text-align:center}
+
+/* PROGRESS BAR */
+.prog-bar{height:5px;background:var(--s2);border-radius:3px;overflow:hidden;margin-top:8px}
+.prog-fill{height:100%;border-radius:3px;background:var(--lime);transition:width .5s ease}
+
+/* METRIC ROW */
+.metric-row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--border)}
+.metric-row:last-child{border-bottom:none}
+.metric-label{font-size:13px;color:var(--muted);font-weight:500}
+.metric-val{font-family:var(--mono);font-size:14px;font-weight:700;color:var(--white)}
+
+/* EMPTY STATE */
+.empty{text-align:center;padding:40px 0}
+.empty-icon{font-size:38px;margin-bottom:10px}
+.empty-title{font-family:var(--font);font-size:15px;font-weight:700;color:var(--muted)}
+.empty-sub{font-size:12px;color:var(--muted2);margin-top:5px}
+
+#camera-input{display:none}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="screens">
+
+<!-- ══════════════ DASHBOARD ══════════════ -->
+<div class="screen active" id="sc-dash">
+<div class="page">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px">
+    <div>
+      <div class="pe" id="dash-date"></div>
+      <div class="pt">Dashboard</div>
+    </div>
+    <div style="width:42px;height:42px;background:var(--lime-d);border:1px solid var(--lime-b);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font);font-weight:900;color:var(--lime);font-size:15px">E</div>
+  </div>
+
+  <div class="profit-banner">
+    <div>
+      <div class="pb-label">This Week's Profit</div>
+      <div class="pb-value" id="dash-profit">$0</div>
+      <div class="pb-sub" id="dash-profit-sub">No data yet</div>
+    </div>
+    <div style="text-align:right">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:4px">Jobs this week</div>
+      <div style="font-family:var(--font);font-size:32px;font-weight:900;color:var(--white)" id="dash-jobs">0</div>
+    </div>
+  </div>
+
+  <div class="sg">
+    <div class="sc"><div class="sl">Revenue</div><div class="sv" id="dash-rev">$0</div><div class="sd sneu">this week</div></div>
+    <div class="sc"><div class="sl">Expenses</div><div class="sv" id="dash-exp">$0</div><div class="sd sneu">this week</div></div>
+    <div class="sc"><div class="sl">Open Tasks</div><div class="sv" id="dash-tasks">0</div><div class="sd sneu">pending</div></div>
+    <div class="sc"><div class="sl">Next Booking</div><div class="sv" id="dash-next" style="font-size:14px;margin-top:4px">—</div><div class="sd sneu">upcoming</div></div>
+  </div>
+
+  <div class="sl2">Today's Tasks</div>
+  <div id="dash-task-preview"></div>
+
+  <div class="sl2">Upcoming Reminders</div>
+  <div id="dash-rem-preview"></div>
+</div>
+</div>
+
+<!-- ══════════════ BOOKINGS ══════════════ -->
+<div class="screen" id="sc-bookings">
+<div class="page">
+  <div class="ph">
+    <div class="pe">Schedule</div>
+    <div class="pt">Bookings</div>
+  </div>
+
+  <!-- CALENDAR -->
+  <div class="card" style="padding:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <button onclick="calPrev()" style="background:var(--s2);border:1px solid var(--border2);color:var(--white);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center">‹</button>
+      <div style="font-family:var(--font);font-size:15px;font-weight:800" id="cal-month-label"></div>
+      <button onclick="calNext()" style="background:var(--s2);border:1px solid var(--border2);color:var(--white);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center">›</button>
+    </div>
+    <div class="cal-grid" id="cal-labels"></div>
+    <div class="cal-grid" id="cal-grid"></div>
+  </div>
+
+  <div class="sl2" id="cal-selected-label">All Bookings</div>
+  <div id="booking-list"></div>
+</div>
+</div>
+
+<!-- ══════════════ FINANCE ══════════════ -->
+<div class="screen" id="sc-finance">
+<div class="page">
+  <div class="ph">
+    <div class="pe">Money</div>
+    <div class="pt">Finance</div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="finTab('week',this)">This Week</div>
+    <div class="tab" onclick="finTab('month',this)">This Month</div>
+    <div class="tab" onclick="finTab('all',this)">All Time</div>
+  </div>
+
+  <div class="profit-banner">
+    <div>
+      <div class="pb-label">Net Profit</div>
+      <div class="pb-value" id="fin-profit">$0</div>
+    </div>
+    <div style="text-align:right">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:2px">Margin</div>
+      <div style="font-family:var(--font);font-size:28px;font-weight:900;color:var(--white)" id="fin-margin">0%</div>
+    </div>
+  </div>
+
+  <div class="sg">
+    <div class="sc"><div class="sl">Revenue</div><div class="sv fin-income" id="fin-rev">$0</div></div>
+    <div class="sc"><div class="sl">Expenses</div><div class="sv fin-expense" id="fin-exp">$0</div></div>
+  </div>
+
+  <div class="chart-wrap">
+    <div class="chart-title">Weekly Revenue vs Expenses</div>
+    <canvas id="fin-chart"></canvas>
+  </div>
+
+  <div class="sl2">Income Entries</div>
+  <div id="income-list"></div>
+
+  <div class="sl2">Expense Entries</div>
+  <div id="expense-list"></div>
+</div>
+</div>
+
+<!-- ══════════════ FORECAST ══════════════ -->
+<div class="screen" id="sc-forecast">
+<div class="page">
+  <div class="ph">
+    <div class="pe">Analytics</div>
+    <div class="pt">Forecast</div>
+    <div class="ps">Enter your ad stats to project revenue</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Your Ad & Sales Metrics</div>
+    <div class="forecast-input-grid">
+      <div class="fg"><label class="fl">Ad Spend / Day ($)</label><input class="fi" type="number" id="fc-spend" placeholder="40" inputmode="decimal"></div>
+      <div class="fg"><label class="fl">Leads / Day</label><input class="fi" type="number" id="fc-leads" placeholder="3" inputmode="decimal"></div>
+      <div class="fg"><label class="fl">Close Rate (%)</label><input class="fi" type="number" id="fc-close" placeholder="35" inputmode="decimal"></div>
+      <div class="fg"><label class="fl">Avg Job Value ($)</label><input class="fi" type="number" id="fc-avgval" placeholder="200" inputmode="decimal"></div>
+      <div class="fg"><label class="fl">Coatings / Week</label><input class="fi" type="number" id="fc-coatings" placeholder="1" inputmode="decimal"></div>
+      <div class="fg"><label class="fl">Avg Coating ($)</label><input class="fi" type="number" id="fc-coatval" placeholder="1200" inputmode="decimal"></div>
+    </div>
+    <div class="fg"><label class="fl">Weekly Fixed Expenses ($)</label><input class="fi" type="number" id="fc-expenses" placeholder="350" inputmode="decimal"></div>
+    <button class="btn" onclick="runForecast()">⚡ Generate Forecast</button>
+  </div>
+
+  <div id="forecast-results" style="display:none">
+    <div class="sl2">Projected Revenue</div>
+    <div class="sg">
+      <div class="sc"><div class="sl">Weekly</div><div class="sv" id="fc-week-rev">—</div><div class="sd sup" id="fc-week-profit"></div></div>
+      <div class="sc"><div class="sl">Monthly</div><div class="sv" id="fc-month-rev">—</div><div class="sd sup" id="fc-month-profit"></div></div>
+    </div>
+    <div class="sc" style="margin-bottom:10px;padding:14px"><div class="sl">Annual (if consistent)</div><div class="sv" id="fc-year-rev" style="font-size:28px">—</div><div class="sd sup" id="fc-year-profit"></div></div>
+
+    <div class="chart-wrap">
+      <div class="chart-title">12-Week Revenue Trajectory</div>
+      <canvas id="fc-chart-weekly"></canvas>
+    </div>
+
+    <div class="chart-wrap">
+      <div class="chart-title">Monthly Revenue vs Expenses vs Profit</div>
+      <canvas id="fc-chart-monthly"></canvas>
+    </div>
+
+    <div class="chart-wrap">
+      <div class="chart-title">Cost Per Lead vs Close Rate Sensitivity</div>
+      <canvas id="fc-chart-cpl"></canvas>
+    </div>
+
+    <div class="card" id="fc-breakdown">
+      <div class="card-title">Forecast Breakdown</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════ SOCIAL ══════════════ -->
+<div class="screen" id="sc-social">
+<div class="page">
+  <div class="ph">
+    <div class="pe">Public Data</div>
+    <div class="pt">Social Stats</div>
+    <div class="ps">Track public video stats manually or via username lookup</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Log Post / Video Stats</div>
+    <div class="fg"><label class="fl">Platform</label>
+      <select class="fi" id="soc-platform">
+        <option value="instagram">📸 Instagram</option>
+        <option value="tiktok">🎵 TikTok</option>
+        <option value="facebook">📘 Facebook</option>
+      </select>
+    </div>
+    <div class="fg"><label class="fl">Post / Video Title</label><input class="fi" type="text" id="soc-title" placeholder="e.g. Ceramic Coating Transformation"></div>
+    <div class="forecast-input-grid">
+      <div class="fg"><label class="fl">Views / Reach</label><input class="fi" type="number" id="soc-views" placeholder="0" inputmode="numeric"></div>
+      <div class="fg"><label class="fl">Likes</label><input class="fi" type="number" id="soc-likes" placeholder="0" inputmode="numeric"></div>
+      <div class="fg"><label class="fl">Comments</label><input class="fi" type="number" id="soc-comments" placeholder="0" inputmode="numeric"></div>
+      <div class="fg"><label class="fl">Shares / Saves</label><input class="fi" type="number" id="soc-shares" placeholder="0" inputmode="numeric"></div>
+    </div>
+    <div class="fg"><label class="fl">Date Posted</label><input class="fi" type="date" id="soc-date"></div>
+    <button class="btn" onclick="addSocialPost()">Save Post Stats</button>
+  </div>
+
+  <div class="sl2">Saved Posts</div>
+  <div class="tabs">
+    <div class="tab active" onclick="filterSocial('all',this)">All</div>
+    <div class="tab" onclick="filterSocial('instagram',this)">Instagram</div>
+    <div class="tab" onclick="filterSocial('tiktok',this)">TikTok</div>
+    <div class="tab" onclick="filterSocial('facebook',this)">Facebook</div>
+  </div>
+
+  <div id="social-list"></div>
+
+  <div class="chart-wrap" id="social-chart-wrap" style="display:none">
+    <div class="chart-title">Views Over Time</div>
+    <canvas id="social-chart"></canvas>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════ TASKS ══════════════ -->
+<div class="screen" id="sc-tasks">
+<div class="page">
+  <div class="ph"><div class="pe">Organise</div><div class="pt">Tasks</div></div>
+  <div class="tabs">
+    <div class="tab active" onclick="filterTasks('all',this)">All</div>
+    <div class="tab" onclick="filterTasks('high',this)">🔴 High</div>
+    <div class="tab" onclick="filterTasks('med',this)">🟡 Med</div>
+    <div class="tab" onclick="filterTasks('low',this)">🟢 Low</div>
+    <div class="tab" onclick="filterTasks('done',this)">✓ Done</div>
+  </div>
+  <div id="task-list"></div>
+  <div class="empty" id="task-empty" style="display:none"><div class="empty-icon">✅</div><div class="empty-title">All clear</div><div class="empty-sub">Add a task with the + button</div></div>
+</div>
+</div>
+
+<!-- ══════════════ REMINDERS ══════════════ -->
+<div class="screen" id="sc-reminders">
+<div class="page">
+  <div class="ph"><div class="pe">Schedule</div><div class="pt">Reminders</div></div>
+  <div id="reminder-list"></div>
+  <div class="empty" id="rem-empty" style="display:none"><div class="empty-icon">🔔</div><div class="empty-title">No reminders</div><div class="empty-sub">Tap + to set one</div></div>
+</div>
+</div>
+
+</div><!-- end screens -->
+
+<!-- NAV -->
+<nav class="nav">
+  <button class="nb active" onclick="goScreen('dash',this)"><span class="ni">⊞</span><span class="nl">Home</span></button>
+  <button class="nb" onclick="goScreen('bookings',this)"><span class="ni">📅</span><span class="nl">Bookings</span></button>
+  <button class="nb" onclick="goScreen('finance',this)"><span class="ni">💰</span><span class="nl">Finance</span></button>
+  <button class="nb" onclick="goScreen('forecast',this)"><span class="ni">📈</span><span class="nl">Forecast</span></button>
+  <button class="nb" onclick="goScreen('social',this)"><span class="ni">📊</span><span class="nl">Social</span></button>
+  <button class="nb" onclick="goScreen('tasks',this)"><span class="ni">✓</span><span class="nl">Tasks</span></button>
+  <button class="nb" onclick="goScreen('reminders',this)"><span class="ni">🔔</span><span class="nl">Remind</span></button>
+</nav>
+</div>
+
+<!-- FAB -->
+<button class="fab" id="fab" onclick="fabAction()">+</button>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ══ MODALS ══ -->
+
+<!-- ADD BOOKING -->
+<div class="mo" id="mo-booking" onclick="closeMO(event)">
+<div class="md">
+  <div class="mh"></div>
+  <div class="mt">New Booking</div>
+  <div class="fg"><label class="fl">Client Name</label><input class="fi" id="bk-name" type="text" placeholder="e.g. Matt Johnson"></div>
+  <div class="fg"><label class="fl">Vehicle</label><input class="fi" id="bk-car" type="text" placeholder="e.g. 2021 Audi A4 Silver"></div>
+  <div class="fg"><label class="fl">Service</label>
+    <select class="fi" id="bk-service">
+      <option value="detail">Basic Detail (~$140)</option>
+      <option value="deep">Comprehensive Deep Clean (~$260)</option>
+      <option value="correction">Paint Correction</option>
+      <option value="coating">Ceramic Coating</option>
+    </select>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+    <div class="fg"><label class="fl">Date</label><input class="fi" id="bk-date" type="date"></div>
+    <div class="fg"><label class="fl">Time</label><input class="fi" id="bk-time" type="time"></div>
+  </div>
+  <div class="fg"><label class="fl">Price ($)</label><input class="fi" id="bk-price" type="number" placeholder="200" inputmode="decimal"></div>
+  <div class="fg"><label class="fl">Notes</label><textarea class="fi" id="bk-notes" placeholder="Any extra info..."></textarea></div>
+  <div class="fg"><label class="fl">Car Photo (optional)</label>
+    <div onclick="document.getElementById('camera-input').click()" style="background:var(--s2);border:1px dashed var(--border2);border-radius:10px;padding:14px;text-align:center;cursor:pointer;font-size:13px;color:var(--muted)" id="bk-photo-btn">📸 Tap to add photo</div>
+    <div id="bk-photo-preview" style="margin-top:8px;display:none"><img id="bk-photo-img" style="width:100%;border-radius:10px;max-height:180px;object-fit:cover"></div>
+  </div>
+  <button class="btn" onclick="saveBooking()">Save Booking</button>
+  <button class="btn-ghost" onclick="closeAllMO()">Cancel</button>
+</div>
+</div>
+
+<!-- BOOKING DETAIL -->
+<div class="mo" id="mo-booking-detail" onclick="closeMO(event)">
+<div class="md" id="mo-booking-detail-content"></div>
+</div>
+
+<!-- ADD INCOME -->
+<div class="mo" id="mo-income" onclick="closeMO(event)">
+<div class="md">
+  <div class="mh"></div>
+  <div class="mt">Add Income</div>
+  <div class="fg"><label class="fl">Description</label><input class="fi" id="inc-desc" type="text" placeholder="e.g. Ceramic coating – Toyota Camry"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+    <div class="fg"><label class="fl">Amount ($)</label><input class="fi" id="inc-amount" type="number" placeholder="800" inputmode="decimal"></div>
+    <div class="fg"><label class="fl">Date</label><input class="fi" id="inc-date" type="date"></div>
+  </div>
+  <div class="fg"><label class="fl">Category</label>
+    <select class="fi" id="inc-cat">
+      <option value="detail">Detail Job</option>
+      <option value="coating">Ceramic Coating</option>
+      <option value="correction">Paint Correction</option>
+      <option value="other">Other</option>
+    </select>
+  </div>
+  <button class="btn" onclick="saveIncome()">Add Income</button>
+  <button class="btn-ghost" onclick="closeAllMO()">Cancel</button>
+</div>
+</div>
+
+<!-- ADD EXPENSE -->
+<div class="mo" id="mo-expense" onclick="closeMO(event)">
+<div class="md">
+  <div class="mh"></div>
+  <div class="mt">Add Expense</div>
+  <div class="fg"><label class="fl">Description</label><input class="fi" id="exp-desc" type="text" placeholder="e.g. Meta Ads spend"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+    <div class="fg"><label class="fl">Amount ($)</label><input class="fi" id="exp-amount" type="number" placeholder="120" inputmode="decimal"></div>
+    <div class="fg"><label class="fl">Date</label><input class="fi" id="exp-date" type="date"></div>
+  </div>
+  <div class="fg"><label class="fl">Category</label>
+    <select class="fi" id="exp-cat">
+      <option value="ads">Meta Ads</option>
+      <option value="software">Software (GHL etc.)</option>
+      <option value="supplies">Supplies / Products</option>
+      <option value="fuel">Fuel</option>
+      <option value="other">Other</option>
+    </select>
+  </div>
+  <button class="btn" onclick="saveExpense()">Add Expense</button>
+  <button class="btn-ghost" onclick="closeAllMO()">Cancel</button>
+</div>
+</div>
+
+<!-- ADD TASK -->
+<div class="mo" id="mo-task" onclick="closeMO(event)">
+<div class="md">
+  <div class="mh"></div>
+  <div class="mt">New Task</div>
+  <div class="fg"><label class="fl">Task</label><input class="fi" id="tk-title" type="text" placeholder="e.g. Call coating lead"></div>
+  <div class="fg"><label class="fl">Priority</label>
+    <select class="fi" id="tk-priority">
+      <option value="high">🔴 High</option>
+      <option value="med" selected>🟡 Medium</option>
+      <option value="low">🟢 Low</option>
+    </select>
+  </div>
+  <div class="fg"><label class="fl">Note (optional)</label><input class="fi" id="tk-note" type="text" placeholder="Any details..."></div>
+  <button class="btn" onclick="saveTask()">Add Task</button>
+  <button class="btn-ghost" onclick="closeAllMO()">Cancel</button>
+</div>
+</div>
+
+<!-- ADD REMINDER -->
+<div class="mo" id="mo-reminder" onclick="closeMO(event)">
+<div class="md">
+  <div class="mh"></div>
+  <div class="mt">New Reminder</div>
+  <div class="fg"><label class="fl">Title</label><input class="fi" id="rm-title" type="text" placeholder="e.g. Follow up coating lead"></div>
+  <div class="fg"><label class="fl">Date & Time</label><input class="fi" id="rm-datetime" type="datetime-local"></div>
+  <div class="fg"><label class="fl">Note (optional)</label><input class="fi" id="rm-note" type="text" placeholder="Extra info..."></div>
+  <button class="btn" onclick="saveReminder()">Set Reminder</button>
+  <button class="btn-ghost" onclick="closeAllMO()">Cancel</button>
+</div>
+</div>
+
+<!-- FINANCE FAB PICKER -->
+<div class="mo" id="mo-fin-pick" onclick="closeMO(event)">
+<div class="md">
+  <div class="mh"></div>
+  <div class="mt">Add Entry</div>
+  <button class="btn" style="margin-bottom:10px" onclick="closeAllMO();openMO('mo-income')">💵 Add Income</button>
+  <button class="btn" style="background:rgba(255,79,79,.12);color:var(--red);border:1px solid rgba(255,79,79,.25);margin-bottom:0" onclick="closeAllMO();openMO('mo-expense')">📤 Add Expense</button>
+  <button class="btn-ghost" onclick="closeAllMO()">Cancel</button>
+</div>
+</div>
+
+<!-- PHOTO LABEL MODAL -->
+<div class="mo" id="mo-photo-label" onclick="closeMO(event)">
+<div class="md">
+  <div class="mh"></div>
+  <div class="mt">Label Photo</div>
+  <div class="fg"><label class="fl">Type</label>
+    <select class="fi" id="ph-type">
+      <option value="before">Before</option>
+      <option value="after">After</option>
+      <option value="coating">Coating</option>
+      <option value="general">General</option>
+    </select>
+  </div>
+  <div class="fg"><label class="fl">Label</label><input class="fi" id="ph-label" type="text" placeholder="e.g. Matt's Audi – correction"></div>
+  <button class="btn" onclick="savePhoto()">Save Photo</button>
+  <button class="btn-ghost" onclick="closeAllMO()">Cancel</button>
+</div>
+</div>
+
+<!-- LIGHTBOX -->
+<div class="lb" id="lb">
+  <button class="lb-close" onclick="closeLB()">✕</button>
+  <img id="lb-img" src="" alt="">
+  <div class="lb-cap" id="lb-cap"></div>
+  <div style="display:flex;gap:10px">
+    <button class="btn-sm btn-red" onclick="deletePhoto()">Delete</button>
+    <button class="btn-sm btn-lime" onclick="closeLB()">Close</button>
+  </div>
+</div>
+
+<input type="file" id="camera-input" accept="image/*" capture="environment">
+
+<script>
+// ═══════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════
+const S = {
+  bookings: load('dd_bookings') || [],
+  income: load('dd_income') || [],
+  expenses: load('dd_expenses') || [],
+  tasks: load('dd_tasks') || [],
+  reminders: load('dd_reminders') || [],
+  social: load('dd_social') || [],
+  photos: load('dd_photos') || [],
+};
+
+// Seed tasks
+if (S.tasks.length === 0) {
+  S.tasks = [
+    {id:1,title:'Send reactivation SMS to cold leads',priority:'high',note:'GHL bulk SMS',done:false,created:Date.now()},
+    {id:2,title:'Call Day-3 leads who haven\'t replied',priority:'high',note:'Check GHL pipeline',done:false,created:Date.now()},
+    {id:3,title:'Post before/after on Instagram',priority:'med',note:'Film during next job',done:false,created:Date.now()},
+  ];
+  save('dd_tasks');
+}
+
+function load(k){ try{return JSON.parse(localStorage.getItem(k))}catch{return null} }
+function save(k){ localStorage.setItem('dd_'+k.replace('dd_',''), JSON.stringify(S[k.replace('dd_','')])); }
+function saveAll(){ ['bookings','income','expenses','tasks','reminders','social','photos'].forEach(k=>localStorage.setItem('dd_'+k,JSON.stringify(S[k]))); }
+
+// ═══════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════
+let currentScreen = 'dash';
+const fabScreens = ['bookings','tasks','reminders','finance'];
+
+function goScreen(name, btn) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sc-'+name).classList.add('active');
+  btn.classList.add('active');
+  currentScreen = name;
+  const fab = document.getElementById('fab');
+  fab.classList.toggle('show', fabScreens.includes(name));
+  if(name==='dash') renderDash();
+  if(name==='bookings') renderBookings();
+  if(name==='finance') renderFinance();
+  if(name==='tasks') renderTasks();
+  if(name==='reminders') renderReminders();
+  if(name==='social') renderSocial();
+}
+
+// ═══════════════════════════════════════════════
+// MODALS
+// ═══════════════════════════════════════════════
+function openMO(id){ document.getElementById(id).classList.add('open'); }
+function closeAllMO(){ document.querySelectorAll('.mo').forEach(m=>m.classList.remove('open')); }
+function closeMO(e){ if(e.target.classList.contains('mo')) closeAllMO(); }
+
+function fabAction(){
+  if(currentScreen==='bookings'){
+    const today = new Date();
+    document.getElementById('bk-date').value = today.toISOString().split('T')[0];
+    document.getElementById('bk-time').value = '09:00';
+    pendingPhotoData = null;
+    document.getElementById('bk-photo-btn').textContent = '📸 Tap to add photo';
+    document.getElementById('bk-photo-preview').style.display='none';
+    openMO('mo-booking');
+  } else if(currentScreen==='tasks'){
+    document.getElementById('tk-title').value='';document.getElementById('tk-note').value='';
+    openMO('mo-task');
+  } else if(currentScreen==='reminders'){
+    const d=new Date();d.setHours(d.getHours()+1,0,0,0);
+    document.getElementById('rm-datetime').value=d.toISOString().slice(0,16);
+    document.getElementById('rm-title').value='';document.getElementById('rm-note').value='';
+    openMO('mo-reminder');
+  } else if(currentScreen==='finance'){
+    const today=new Date().toISOString().split('T')[0];
+    document.getElementById('inc-date').value=today;
+    document.getElementById('exp-date').value=today;
+    openMO('mo-fin-pick');
+  }
+}
+
+// ═══════════════════════════════════════════════
+// BOOKINGS + CALENDAR
+// ═══════════════════════════════════════════════
+let calYear = new Date().getFullYear();
+let calMonth = new Date().getMonth();
+let selectedCalDate = null;
+let pendingPhotoData = null;
+let lbPhotoId = null;
+let lbContext = null; // 'booking-detail' or 'booking-photo'
+
+const serviceLabels = {detail:'Basic Detail',deep:'Deep Clean',correction:'Paint Correction',coating:'Ceramic Coating'};
+const serviceColors = {detail:'tag-detail',deep:'tag-detail',correction:'tag-correction',coating:'tag-coating'};
+
+function renderCalendar(){
+  const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  document.getElementById('cal-month-label').textContent=months[calMonth]+' '+calYear;
+  const lg=document.getElementById('cal-labels');
+  lg.innerHTML=days.map(d=>`<div class="cal-day-label">${d}</div>`).join('');
+  const grid=document.getElementById('cal-grid');
+  const first=new Date(calYear,calMonth,1).getDay();
+  const daysInMonth=new Date(calYear,calMonth+1,0).getDate();
+  const prevDays=new Date(calYear,calMonth,0).getDate();
+  const today=new Date();
+  const bookingDates=new Set(S.bookings.map(b=>b.date));
+  let html='';
+  for(let i=0;i<first;i++){
+    const d=prevDays-first+1+i;
+    html+=`<div class="cal-day other-month" onclick="calSelectDate(${calYear},${calMonth-1},${d})">${d}</div>`;
+  }
+  for(let d=1;d<=daysInMonth;d++){
+    const dateStr=`${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isToday=today.getFullYear()===calYear&&today.getMonth()===calMonth&&today.getDate()===d;
+    const isSel=selectedCalDate===dateStr;
+    const hasB=bookingDates.has(dateStr);
+    html+=`<div class="cal-day${isToday?' today':''}${isSel?' selected':''}${hasB?' has-booking':''}" onclick="calSelectDate(${calYear},${calMonth},${d})">${d}</div>`;
+  }
+  const remaining=42-first-daysInMonth;
+  for(let d=1;d<=remaining;d++) html+=`<div class="cal-day other-month">${d}</div>`;
+  grid.innerHTML=html;
+}
+
+function calSelectDate(y,m,d){
+  const ds=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+  selectedCalDate=ds;
+  renderCalendar();
+  document.getElementById('cal-selected-label').textContent=`Bookings for ${new Date(y,m,d).toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long'})}`;
+  renderBookings();
+}
+
+function calPrev(){ calMonth--;if(calMonth<0){calMonth=11;calYear--;}renderCalendar(); }
+function calNext(){ calMonth++;if(calMonth>11){calMonth=0;calYear++;}renderCalendar(); }
+
+function saveBooking(){
+  const name=document.getElementById('bk-name').value.trim();
+  if(!name){toast('Enter client name');return;}
+  const b={
+    id:Date.now(),
+    client:name,
+    car:document.getElementById('bk-car').value.trim(),
+    service:document.getElementById('bk-service').value,
+    date:document.getElementById('bk-date').value,
+    time:document.getElementById('bk-time').value,
+    price:parseFloat(document.getElementById('bk-price').value)||0,
+    notes:document.getElementById('bk-notes').value.trim(),
+    photo:pendingPhotoData||null,
+    created:Date.now()
+  };
+  S.bookings.push(b);
+  localStorage.setItem('dd_bookings',JSON.stringify(S.bookings));
+  pendingPhotoData=null;
+  closeAllMO();
+  renderBookings();
+  renderDash();
+  toast('Booking saved ✓');
+}
+
+function renderBookings(){
+  renderCalendar();
+  const list=document.getElementById('booking-list');
+  let filtered=selectedCalDate?S.bookings.filter(b=>b.date===selectedCalDate):S.bookings;
+  filtered.sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||''));
+  if(filtered.length===0){list.innerHTML=`<div class="empty"><div class="empty-icon">📅</div><div class="empty-title">${selectedCalDate?'No bookings this day':'No bookings yet'}</div><div class="empty-sub">Tap + to add one</div></div>`;return;}
+  list.innerHTML=filtered.map(b=>`
+    <div class="booking-card" onclick="openBookingDetail(${b.id})">
+      <div class="booking-thumb">${b.photo?`<img src="${b.photo}" alt="">`:'🚗'}</div>
+      <div class="booking-info">
+        <div class="booking-name">${b.client}</div>
+        <div class="booking-detail">${b.car||'Vehicle not specified'} · ${b.time||'TBD'}</div>
+        <div class="booking-tags"><span class="tag ${serviceColors[b.service]||'tag-detail'}">${serviceLabels[b.service]||b.service}</span></div>
+      </div>
+      <div class="booking-price">$${b.price}</div>
+    </div>
+  `).join('');
+}
+
+function openBookingDetail(id){
+  const b=S.bookings.find(x=>x.id===id);
+  if(!b)return;
+  const content=document.getElementById('mo-booking-detail-content');
+  content.innerHTML=`
+    <div class="mh"></div>
+    ${b.photo?`<img src="${b.photo}" style="width:100%;border-radius:12px;max-height:200px;object-fit:cover;margin-bottom:16px" onclick="openLB('${b.id}','booking')">`:''}
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px">
+      <div>
+        <div style="font-size:20px;font-weight:800;color:var(--white)">${b.client}</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:3px">${b.car||'Vehicle not specified'}</div>
+      </div>
+      <div style="font-family:var(--mono);font-size:22px;font-weight:700;color:var(--lime)">$${b.price}</div>
+    </div>
+    <div class="card" style="margin-bottom:10px">
+      <div class="metric-row"><span class="metric-label">Service</span><span class="metric-val">${serviceLabels[b.service]||b.service}</span></div>
+      <div class="metric-row"><span class="metric-label">Date</span><span class="metric-val">${b.date?new Date(b.date+'T12:00').toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short',year:'numeric'}):'-'}</span></div>
+      <div class="metric-row"><span class="metric-label">Time</span><span class="metric-val">${b.time||'-'}</span></div>
+      ${b.notes?`<div class="metric-row"><span class="metric-label">Notes</span><span class="metric-val" style="font-size:12px;text-align:right;max-width:200px">${b.notes}</span></div>`:''}
+    </div>
+    <button class="btn-sm btn-red" style="width:100%;padding:12px" onclick="deleteBooking(${b.id})">Delete Booking</button>
+    <button class="btn-ghost" style="margin-top:8px" onclick="closeAllMO()">Close</button>
+  `;
+  openMO('mo-booking-detail');
+}
+
+function deleteBooking(id){
+  S.bookings=S.bookings.filter(b=>b.id!==id);
+  localStorage.setItem('dd_bookings',JSON.stringify(S.bookings));
+  closeAllMO();renderBookings();renderDash();
+  toast('Booking deleted');
+}
+
+// Camera for booking
+document.getElementById('camera-input').addEventListener('change',function(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    if(cameraContext==='booking'){
+      pendingPhotoData=ev.target.result;
+      document.getElementById('bk-photo-btn').textContent='✓ Photo added';
+      document.getElementById('bk-photo-preview').style.display='block';
+      document.getElementById('bk-photo-img').src=ev.target.result;
+    } else if(cameraContext==='standalonePhoto'){
+      pendingStandalonePhoto=ev.target.result;
+      document.getElementById('ph-label').value='';
+      openMO('mo-photo-label');
+    }
+  };
+  reader.readAsDataURL(file);
+  this.value='';
+});
+let cameraContext='booking';
+let pendingStandalonePhoto=null;
+
+document.getElementById('bk-photo-btn').addEventListener('click',()=>{cameraContext='booking';document.getElementById('camera-input').click();});
+
+// ═══════════════════════════════════════════════
+// FINANCE
+// ═══════════════════════════════════════════════
+let finPeriod='week';
+let finChartRef=null;
+
+function finTab(p,btn){
+  finPeriod=p;
+  document.querySelectorAll('#sc-finance .tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  renderFinance();
+}
+
+function getWeekRange(){
+  const now=new Date();
+  const day=now.getDay();
+  const mon=new Date(now);mon.setDate(now.getDate()-((day+6)%7));mon.setHours(0,0,0,0);
+  const sun=new Date(mon);sun.setDate(mon.getDate()+6);sun.setHours(23,59,59,999);
+  return{start:mon,end:sun};
+}
+
+function getMonthRange(){
+  const now=new Date();
+  return{start:new Date(now.getFullYear(),now.getMonth(),1),end:new Date(now.getFullYear(),now.getMonth()+1,0,23,59,59)};
+}
+
+function filterByPeriod(arr,dateField){
+  if(finPeriod==='all')return arr;
+  const range=finPeriod==='week'?getWeekRange():getMonthRange();
+  return arr.filter(i=>{
+    const d=new Date(i[dateField]+'T12:00');
+    return d>=range.start&&d<=range.end;
+  });
+}
+
+function saveIncome(){
+  const desc=document.getElementById('inc-desc').value.trim();
+  if(!desc){toast('Enter a description');return;}
+  S.income.push({id:Date.now(),desc,amount:parseFloat(document.getElementById('inc-amount').value)||0,date:document.getElementById('inc-date').value,cat:document.getElementById('inc-cat').value});
+  localStorage.setItem('dd_income',JSON.stringify(S.income));
+  closeAllMO();renderFinance();renderDash();toast('Income added ✓');
+}
+
+function saveExpense(){
+  const desc=document.getElementById('exp-desc').value.trim();
+  if(!desc){toast('Enter a description');return;}
+  S.expenses.push({id:Date.now(),desc,amount:parseFloat(document.getElementById('exp-amount').value)||0,date:document.getElementById('exp-date').value,cat:document.getElementById('exp-cat').value});
+  localStorage.setItem('dd_expenses',JSON.stringify(S.expenses));
+  closeAllMO();renderFinance();renderDash();toast('Expense added ✓');
+}
+
+function deleteIncome(id){S.income=S.income.filter(i=>i.id!==id);localStorage.setItem('dd_income',JSON.stringify(S.income));renderFinance();renderDash();toast('Removed');}
+function deleteExpense(id){S.expenses=S.expenses.filter(i=>i.id!==id);localStorage.setItem('dd_expenses',JSON.stringify(S.expenses));renderFinance();renderDash();toast('Removed');}
+
+function renderFinance(){
+  const inc=filterByPeriod(S.income,'date');
+  const exp=filterByPeriod(S.expenses,'date');
+  const totalInc=inc.reduce((s,i)=>s+i.amount,0);
+  const totalExp=exp.reduce((s,i)=>s+i.amount,0);
+  const profit=totalInc-totalExp;
+  const margin=totalInc>0?((profit/totalInc)*100).toFixed(0):0;
+
+  document.getElementById('fin-profit').textContent=`$${profit.toFixed(0)}`;
+  document.getElementById('fin-rev').textContent=`$${totalInc.toFixed(0)}`;
+  document.getElementById('fin-exp').textContent=`$${totalExp.toFixed(0)}`;
+  document.getElementById('fin-margin').textContent=`${margin}%`;
+
+  // Chart
+  const labels=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const weekRange=getWeekRange();
+  const incByDay=Array(7).fill(0);
+  const expByDay=Array(7).fill(0);
+  S.income.forEach(i=>{
+    const d=new Date(i.date+'T12:00');
+    if(d>=weekRange.start&&d<=weekRange.end){
+      const idx=(d.getDay()+6)%7;
+      incByDay[idx]+=i.amount;
+    }
+  });
+  S.expenses.forEach(i=>{
+    const d=new Date(i.date+'T12:00');
+    if(d>=weekRange.start&&d<=weekRange.end){
+      const idx=(d.getDay()+6)%7;
+      expByDay[idx]+=i.amount;
+    }
+  });
+
+  if(finChartRef){finChartRef.destroy();finChartRef=null;}
+  const ctx=document.getElementById('fin-chart').getContext('2d');
+  finChartRef=new Chart(ctx,{type:'bar',data:{labels,datasets:[
+    {label:'Revenue',data:incByDay,backgroundColor:'rgba(61,220,132,0.7)',borderRadius:6},
+    {label:'Expenses',data:expByDay,backgroundColor:'rgba(255,79,79,0.5)',borderRadius:6}
+  ]},options:{responsive:true,plugins:{legend:{labels:{color:'rgba(242,240,235,0.5)',font:{size:11,family:'Outfit'}}}},scales:{x:{ticks:{color:'rgba(242,240,235,0.4)',font:{size:10}},grid:{color:'rgba(255,255,255,0.04)'}},y:{ticks:{color:'rgba(242,240,235,0.4)',font:{size:10},callback:v=>'$'+v},grid:{color:'rgba(255,255,255,0.04)'}}}}});
+
+  // Lists
+  const ilist=document.getElementById('income-list');
+  if(inc.length===0){ilist.innerHTML='<div class="empty" style="padding:20px 0"><div class="empty-icon">💵</div><div class="empty-title">No income yet</div></div>';}
+  else{ilist.innerHTML=inc.slice().reverse().map(i=>`
+    <div class="fin-row">
+      <div class="fin-label">${i.desc}<span>${i.date} · ${i.cat}</span></div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="fin-amount fin-income">+$${i.amount.toFixed(0)}</div>
+        <button class="del-btn" onclick="deleteIncome(${i.id})">×</button>
+      </div>
+    </div>`).join('');}
+
+  const elist=document.getElementById('expense-list');
+  if(exp.length===0){elist.innerHTML='<div class="empty" style="padding:20px 0"><div class="empty-icon">📤</div><div class="empty-title">No expenses yet</div></div>';}
+  else{elist.innerHTML=exp.slice().reverse().map(i=>`
+    <div class="fin-row">
+      <div class="fin-label">${i.desc}<span>${i.date} · ${i.cat}</span></div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="fin-amount fin-expense">-$${i.amount.toFixed(0)}</div>
+        <button class="del-btn" onclick="deleteExpense(${i.id})">×</button>
+      </div>
+    </div>`).join('');}
+}
+
+// ═══════════════════════════════════════════════
+// FORECAST
+// ═══════════════════════════════════════════════
+let fcCharts=[];
+
+function runForecast(){
+  const spend=parseFloat(document.getElementById('fc-spend').value)||40;
+  const leadsDay=parseFloat(document.getElementById('fc-leads').value)||3;
+  const closeRate=parseFloat(document.getElementById('fc-close').value)/100||0.35;
+  const avgVal=parseFloat(document.getElementById('fc-avgval').value)||200;
+  const coatingsWk=parseFloat(document.getElementById('fc-coatings').value)||1;
+  const coatVal=parseFloat(document.getElementById('fc-coatval').value)||1200;
+  const weeklyExp=parseFloat(document.getElementById('fc-expenses').value)||350;
+
+  const detailJobsWk=leadsDay*7*closeRate;
+  const detailRevWk=detailJobsWk*avgVal;
+  const coatRevWk=coatingsWk*coatVal;
+  const totalRevWk=detailRevWk+coatRevWk;
+  const adSpendWk=spend*7;
+  const totalExpWk=weeklyExp+adSpendWk;
+  const profitWk=totalRevWk-totalExpWk;
+  const profitMo=profitWk*4.33;
+  const profitYr=profitWk*52;
+
+  document.getElementById('fc-week-rev').textContent='$'+Math.round(totalRevWk).toLocaleString();
+  document.getElementById('fc-month-rev').textContent='$'+Math.round(totalRevWk*4.33).toLocaleString();
+  document.getElementById('fc-year-rev').textContent='$'+Math.round(totalRevWk*52).toLocaleString();
+  document.getElementById('fc-week-profit').textContent='Profit: $'+Math.round(profitWk).toLocaleString();
+  document.getElementById('fc-month-profit').textContent='Profit: $'+Math.round(profitMo).toLocaleString();
+  document.getElementById('fc-year-profit').textContent='Profit: $'+Math.round(profitYr).toLocaleString();
+
+  document.getElementById('forecast-results').style.display='block';
+  document.getElementById('forecast-results').scrollIntoView({behavior:'smooth'});
+
+  fcCharts.forEach(c=>{try{c.destroy()}catch{}});
+  fcCharts=[];
+
+  // 12-week trajectory
+  const wkLabels=Array.from({length:12},(_,i)=>'W'+(i+1));
+  const growthFactor=1.05;
+  const wkRevs=wkLabels.map((_,i)=>totalRevWk*Math.pow(growthFactor,i));
+  const wkProfit=wkLabels.map((_,i)=>(totalRevWk*Math.pow(growthFactor,i))-totalExpWk);
+  const c1=new Chart(document.getElementById('fc-chart-weekly').getContext('2d'),{type:'line',data:{labels:wkLabels,datasets:[
+    {label:'Revenue',data:wkRevs,borderColor:'#d4f53c',backgroundColor:'rgba(212,245,60,0.08)',tension:.4,fill:true,pointRadius:3},
+    {label:'Profit',data:wkProfit,borderColor:'#3ddc84',backgroundColor:'rgba(61,220,132,0.06)',tension:.4,fill:true,pointRadius:3}
+  ]},options:chartOpts('$')});
+  fcCharts.push(c1);
+
+  // Monthly
+  const moLabels=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const moRevs=moLabels.map((_,i)=>totalRevWk*4.33*Math.pow(1.03,i));
+  const moExps=moLabels.map(()=>totalExpWk*4.33);
+  const moProfit=moRevs.map((r,i)=>r-moExps[i]);
+  const c2=new Chart(document.getElementById('fc-chart-monthly').getContext('2d'),{type:'bar',data:{labels:moLabels,datasets:[
+    {label:'Revenue',data:moRevs,backgroundColor:'rgba(212,245,60,0.6)',borderRadius:4},
+    {label:'Expenses',data:moExps,backgroundColor:'rgba(255,79,79,0.45)',borderRadius:4},
+    {label:'Profit',data:moProfit,backgroundColor:'rgba(61,220,132,0.6)',borderRadius:4}
+  ]},options:chartOpts('$')});
+  fcCharts.push(c2);
+
+  // CPL sensitivity
+  const cplRates=[0.20,0.25,0.30,0.35,0.40,0.45,0.50];
+  const cplRevs=cplRates.map(cr=>(leadsDay*7*cr*avgVal+coatRevWk).toFixed(0));
+  const c3=new Chart(document.getElementById('fc-chart-cpl').getContext('2d'),{type:'bar',data:{labels:cplRates.map(r=>(r*100)+'%'),datasets:[{label:'Weekly Revenue',data:cplRevs,backgroundColor:cplRates.map(r=>r===closeRate?'#d4f53c':'rgba(212,245,60,0.3)'),borderRadius:5}]},options:chartOpts('$')});
+  fcCharts.push(c3);
+
+  // Breakdown
+  document.getElementById('fc-breakdown').innerHTML=`
+    <div class="card-title">Forecast Breakdown</div>
+    <div class="metric-row"><span class="metric-label">Detail jobs/week</span><span class="metric-val">${detailJobsWk.toFixed(1)}</span></div>
+    <div class="metric-row"><span class="metric-label">Detail revenue/week</span><span class="metric-val">$${Math.round(detailRevWk)}</span></div>
+    <div class="metric-row"><span class="metric-label">Coating revenue/week</span><span class="metric-val">$${Math.round(coatRevWk)}</span></div>
+    <div class="metric-row"><span class="metric-label">Ad spend/week</span><span class="metric-val" style="color:var(--red)">-$${Math.round(adSpendWk)}</span></div>
+    <div class="metric-row"><span class="metric-label">Other expenses/week</span><span class="metric-val" style="color:var(--red)">-$${Math.round(weeklyExp)}</span></div>
+    <div class="metric-row" style="border-top:1px solid var(--lime-b);padding-top:13px;margin-top:2px"><span class="metric-label" style="font-weight:700;color:var(--white)">Net Profit/week</span><span class="metric-val" style="color:var(--lime)">$${Math.round(profitWk)}</span></div>
+    <div class="metric-row"><span class="metric-label" style="font-weight:700;color:var(--white)">Net Profit/month</span><span class="metric-val" style="color:var(--lime)">$${Math.round(profitMo).toLocaleString()}</span></div>
+    <div class="metric-row"><span class="metric-label" style="font-weight:700;color:var(--white)">Net Profit/year</span><span class="metric-val" style="color:var(--lime)">$${Math.round(profitYr).toLocaleString()}</span></div>
+  `;
+}
+
+function chartOpts(prefix=''){
+  return{responsive:true,plugins:{legend:{labels:{color:'rgba(242,240,235,0.5)',font:{size:10,family:'Outfit'}}}},scales:{x:{ticks:{color:'rgba(242,240,235,0.4)',font:{size:9}},grid:{color:'rgba(255,255,255,0.04)'}},y:{ticks:{color:'rgba(242,240,235,0.4)',font:{size:9},callback:v=>prefix+'$'+Number(v).toLocaleString()},grid:{color:'rgba(255,255,255,0.04)'}}}};
+}
+
+// ═══════════════════════════════════════════════
+// SOCIAL
+// ═══════════════════════════════════════════════
+let socialFilter='all';
+let socialChartRef=null;
+
+function addSocialPost(){
+  const title=document.getElementById('soc-title').value.trim();
+  if(!title){toast('Enter a post title');return;}
+  S.social.push({
+    id:Date.now(),
+    platform:document.getElementById('soc-platform').value,
+    title,
+    views:parseInt(document.getElementById('soc-views').value)||0,
+    likes:parseInt(document.getElementById('soc-likes').value)||0,
+    comments:parseInt(document.getElementById('soc-comments').value)||0,
+    shares:parseInt(document.getElementById('soc-shares').value)||0,
+    date:document.getElementById('soc-date').value||new Date().toISOString().split('T')[0]
+  });
+  localStorage.setItem('dd_social',JSON.stringify(S.social));
+  document.getElementById('soc-title').value='';
+  document.getElementById('soc-views').value='';
+  document.getElementById('soc-likes').value='';
+  document.getElementById('soc-comments').value='';
+  document.getElementById('soc-shares').value='';
+  renderSocial();
+  toast('Post saved ✓');
+}
+
+function filterSocial(f,btn){
+  socialFilter=f;
+  document.querySelectorAll('#sc-social .tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  renderSocial();
+}
+
+const platEmoji={instagram:'📸',tiktok:'🎵',facebook:'📘'};
+const platColor={instagram:'rgba(225,48,108,.15)',tiktok:'rgba(255,255,255,.07)',facebook:'rgba(66,103,178,.15)'};
+
+function renderSocial(){
+  const list=document.getElementById('social-list');
+  let filtered=socialFilter==='all'?S.social:S.social.filter(p=>p.platform===socialFilter);
+  filtered=filtered.slice().sort((a,b)=>b.date.localeCompare(a.date));
+  if(filtered.length===0){
+    list.innerHTML=`<div class="empty"><div class="empty-icon">📊</div><div class="empty-title">No posts logged yet</div><div class="empty-sub">Add stats above after posting</div></div>`;
+    document.getElementById('social-chart-wrap').style.display='none';
+    return;
+  }
+  list.innerHTML=filtered.map(p=>`
+    <div class="social-result">
+      <div class="social-header">
+        <div class="social-avatar" style="background:${platColor[p.platform]}">${platEmoji[p.platform]||'📊'}</div>
+        <div><div class="social-name">${p.title}</div><div class="social-handle">${p.platform} · ${p.date}</div></div>
+        <button class="del-btn" style="margin-left:auto" onclick="deleteSocialPost(${p.id})">×</button>
+      </div>
+      <div class="social-stats-grid">
+        <div class="social-stat"><div class="social-stat-val">${fmtNum(p.views)}</div><div class="social-stat-key">Views</div></div>
+        <div class="social-stat"><div class="social-stat-val">${fmtNum(p.likes)}</div><div class="social-stat-key">Likes</div></div>
+        <div class="social-stat"><div class="social-stat-val">${p.views>0?((p.likes/p.views)*100).toFixed(1)+'%':'—'}</div><div class="social-stat-key">Engage</div></div>
+        <div class="social-stat"><div class="social-stat-val">${fmtNum(p.comments)}</div><div class="social-stat-key">Comments</div></div>
+        <div class="social-stat"><div class="social-stat-val">${fmtNum(p.shares)}</div><div class="social-stat-key">Shares</div></div>
+        <div class="social-stat"><div class="social-stat-val">${fmtNum(p.views+p.likes+p.comments+p.shares)}</div><div class="social-stat-key">Total Eng</div></div>
+      </div>
+    </div>
+  `).join('');
+
+  // Chart
+  if(filtered.length>1){
+    document.getElementById('social-chart-wrap').style.display='block';
+    const sorted=filtered.slice().sort((a,b)=>a.date.localeCompare(b.date));
+    if(socialChartRef){try{socialChartRef.destroy()}catch{}}
+    socialChartRef=new Chart(document.getElementById('social-chart').getContext('2d'),{type:'line',data:{labels:sorted.map(p=>p.date.slice(5)),datasets:[
+      {label:'Views',data:sorted.map(p=>p.views),borderColor:'#d4f53c',backgroundColor:'rgba(212,245,60,0.07)',tension:.4,fill:true,pointRadius:3},
+      {label:'Likes',data:sorted.map(p=>p.likes),borderColor:'#a78bfa',backgroundColor:'rgba(167,139,250,0.06)',tension:.4,fill:false,pointRadius:3}
+    ]},options:chartOpts()});
+  } else document.getElementById('social-chart-wrap').style.display='none';
+}
+
+function deleteSocialPost(id){S.social=S.social.filter(p=>p.id!==id);localStorage.setItem('dd_social',JSON.stringify(S.social));renderSocial();toast('Removed');}
+function fmtNum(n){return n>=1000?(n/1000).toFixed(1)+'K':n}
+
+// ═══════════════════════════════════════════════
+// TASKS
+// ═══════════════════════════════════════════════
+let taskFilter='all';
+
+function saveTask(){
+  const title=document.getElementById('tk-title').value.trim();
+  if(!title){toast('Enter a task name');return;}
+  S.tasks.unshift({id:Date.now(),title,priority:document.getElementById('tk-priority').value,note:document.getElementById('tk-note').value.trim(),done:false,created:Date.now()});
+  localStorage.setItem('dd_tasks',JSON.stringify(S.tasks));
+  closeAllMO();renderTasks();renderDash();toast('Task added ✓');
+}
+
+function toggleTask(id){
+  const t=S.tasks.find(t=>t.id===id);if(t){t.done=!t.done;localStorage.setItem('dd_tasks',JSON.stringify(S.tasks));renderTasks();renderDash();}
+}
+
+function deleteTask(id){
+  S.tasks=S.tasks.filter(t=>t.id!==id);localStorage.setItem('dd_tasks',JSON.stringify(S.tasks));renderTasks();renderDash();toast('Removed');
+}
+
+function filterTasks(f,btn){
+  taskFilter=f;
+  document.querySelectorAll('#sc-tasks .tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  renderTasks();
+}
+
+function renderTasks(){
+  const list=document.getElementById('task-list');
+  const empty=document.getElementById('task-empty');
+  let filtered=S.tasks;
+  if(taskFilter==='done')filtered=S.tasks.filter(t=>t.done);
+  else if(taskFilter==='high')filtered=S.tasks.filter(t=>t.priority==='high'&&!t.done);
+  else if(taskFilter==='med')filtered=S.tasks.filter(t=>t.priority==='med'&&!t.done);
+  else if(taskFilter==='low')filtered=S.tasks.filter(t=>t.priority==='low'&&!t.done);
+  else filtered=[...S.tasks.filter(t=>!t.done),...S.tasks.filter(t=>t.done)];
+  if(filtered.length===0){list.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  list.innerHTML=filtered.map(t=>`
+    <div class="task-item ${t.done?'done':''}">
+      <div class="task-check ${t.done?'checked':''}" onclick="toggleTask(${t.id})"></div>
+      <div class="task-body"><div class="task-title">${t.title}</div>${t.note?`<div class="task-note">${t.note}</div>`:''}</div>
+      <div class="pdot ph-${t.priority} pm-${t.priority} pl-${t.priority}" style="background:${t.priority==='high'?'var(--red)':t.priority==='med'?'var(--amber)':'var(--green)'}"></div>
+      <button class="del-btn" onclick="deleteTask(${t.id})">×</button>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════
+// REMINDERS
+// ═══════════════════════════════════════════════
+function saveReminder(){
+  const title=document.getElementById('rm-title').value.trim();
+  const dt=document.getElementById('rm-datetime').value;
+  if(!title){toast('Enter a title');return;}
+  if(!dt){toast('Pick a date & time');return;}
+  S.reminders.push({id:Date.now(),title,note:document.getElementById('rm-note').value.trim(),datetime:new Date(dt).toISOString()});
+  S.reminders.sort((a,b)=>new Date(a.datetime)-new Date(b.datetime));
+  localStorage.setItem('dd_reminders',JSON.stringify(S.reminders));
+  if('Notification' in window){
+    if(Notification.permission==='default') Notification.requestPermission().then(p=>{if(p==='granted')schedNotif(title,new Date(dt));});
+    else if(Notification.permission==='granted') schedNotif(title,new Date(dt));
+  }
+  closeAllMO();renderReminders();renderDash();toast('Reminder set ✓');
+}
+
+function schedNotif(title,dt){
+  const delay=dt-Date.now();
+  if(delay>0) setTimeout(()=>{try{new Notification('Deliciae',{body:title})}catch{}},delay);
+}
+
+function deleteReminder(id){
+  S.reminders=S.reminders.filter(r=>r.id!==id);localStorage.setItem('dd_reminders',JSON.stringify(S.reminders));renderReminders();renderDash();toast('Removed');
+}
+
+function renderReminders(){
+  const list=document.getElementById('reminder-list');
+  const empty=document.getElementById('rem-empty');
+  if(S.reminders.length===0){list.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  list.innerHTML=S.reminders.map(r=>{
+    const d=new Date(r.datetime);
+    const isPast=d<new Date();
+    const timeStr=d.toLocaleTimeString('en-AU',{hour:'2-digit',minute:'2-digit',hour12:true});
+    const dateStr=d.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'});
+    return`<div class="rem-item" style="${isPast?'opacity:.45':''}">
+      <div class="rem-time-block"><div class="rem-time">${timeStr}</div><div class="rem-date">${dateStr}</div></div>
+      <div class="rem-body"><div class="rem-title">${r.title}</div>${r.note?`<div class="rem-sub">${r.note}</div>`:''}</div>
+      <button class="del-btn" onclick="deleteReminder(${r.id})">×</button>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════
+function renderDash(){
+  const now=new Date();
+  document.getElementById('dash-date').textContent=now.toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long'});
+
+  const {start,end}=getWeekRange();
+  const weekInc=S.income.filter(i=>{const d=new Date(i.date+'T12:00');return d>=start&&d<=end;}).reduce((s,i)=>s+i.amount,0);
+  const weekExp=S.expenses.filter(i=>{const d=new Date(i.date+'T12:00');return d>=start&&d<=end;}).reduce((s,i)=>s+i.amount,0);
+  const weekProfit=weekInc-weekExp;
+  const weekJobs=S.bookings.filter(b=>b.date&&new Date(b.date+'T12:00')>=start&&new Date(b.date+'T12:00')<=end).length;
+
+  document.getElementById('dash-profit').textContent='$'+weekProfit.toFixed(0);
+  document.getElementById('dash-profit-sub').textContent=weekInc>0?`${((weekProfit/weekInc)*100).toFixed(0)}% margin this week`:'Add income to track profit';
+  document.getElementById('dash-rev').textContent='$'+weekInc.toFixed(0);
+  document.getElementById('dash-exp').textContent='$'+weekExp.toFixed(0);
+  document.getElementById('dash-jobs').textContent=weekJobs;
+  document.getElementById('dash-tasks').textContent=S.tasks.filter(t=>!t.done).length;
+
+  const upcoming=S.bookings.filter(b=>{if(!b.date)return false;const d=new Date(b.date+'T12:00');return d>=now;}).sort((a,b)=>a.date.localeCompare(b.date))[0];
+  document.getElementById('dash-next').textContent=upcoming?`${new Date(upcoming.date+'T12:00').toLocaleDateString('en-AU',{day:'numeric',month:'short'})} · ${upcoming.client.split(' ')[0]}`:'—';
+
+  const tp=document.getElementById('dash-task-preview');
+  const pendingTasks=S.tasks.filter(t=>!t.done).slice(0,3);
+  if(pendingTasks.length===0) tp.innerHTML='<div style="font-size:13px;color:var(--muted);padding:12px 0 0">No pending tasks 🎉</div>';
+  else tp.innerHTML=pendingTasks.map(t=>`
+    <div class="task-item" style="margin-bottom:7px">
+      <div class="task-check ${t.done?'checked':''}" onclick="toggleTask(${t.id})"></div>
+      <div class="task-body"><div class="task-title">${t.title}</div></div>
+      <div class="pdot" style="background:${t.priority==='high'?'var(--red)':t.priority==='med'?'var(--amber)':'var(--green)'}"></div>
+    </div>`).join('');
+
+  const rp=document.getElementById('dash-rem-preview');
+  const upcomingRem=S.reminders.filter(r=>new Date(r.datetime)>now).slice(0,2);
+  if(upcomingRem.length===0) rp.innerHTML='<div style="font-size:13px;color:var(--muted);padding:12px 0 0">No upcoming reminders</div>';
+  else rp.innerHTML=upcomingRem.map(r=>{
+    const d=new Date(r.datetime);
+    const ts=d.toLocaleTimeString('en-AU',{hour:'2-digit',minute:'2-digit',hour12:true});
+    const ds=d.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'});
+    return`<div class="rem-item" style="margin-bottom:7px">
+      <div class="rem-time-block"><div class="rem-time">${ts}</div><div class="rem-date">${ds}</div></div>
+      <div class="rem-body"><div class="rem-title">${r.title}</div>${r.note?`<div class="rem-sub">${r.note}</div>`:''}</div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════
+// PHOTOS (lightbox for booking detail)
+// ═══════════════════════════════════════════════
+function openLB(id, ctx){
+  const b=S.bookings.find(x=>x.id==id);
+  if(!b||!b.photo)return;
+  lbPhotoId=id;
+  lbContext=ctx;
+  document.getElementById('lb-img').src=b.photo;
+  document.getElementById('lb-cap').textContent=`${b.client} · ${b.car||''}`;
+  document.getElementById('lb').classList.add('open');
+}
+function closeLB(){document.getElementById('lb').classList.remove('open');}
+function deletePhoto(){
+  if(!lbPhotoId)return;
+  const b=S.bookings.find(x=>x.id==lbPhotoId);
+  if(b){b.photo=null;localStorage.setItem('dd_bookings',JSON.stringify(S.bookings));}
+  closeLB();closeAllMO();renderBookings();toast('Photo removed');
+}
+
+// ═══════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+renderDash();
+renderBookings();
+renderFinance();
+renderTasks();
+renderReminders();
+renderSocial();
+
+if('Notification' in window&&Notification.permission==='default'){
+  setTimeout(()=>Notification.requestPermission(),3000);
+}
+
+// Reschedule existing reminders on load
+S.reminders.forEach(r=>{
+  if(Notification.permission==='granted'){
+    const d=new Date(r.datetime);
+    if(d>new Date()) schedNotif(r.title,d);
+  }
+});
+</script>
+</body>
+</html>
